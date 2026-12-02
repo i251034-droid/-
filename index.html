@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山形GW 服装ナビ｜東京・仙台から山形へ行くあなたへ</title>
+<meta name="description" content="山形のゴールデンウィークは1日の中で季節が動く。20年分の気象データから、東京・仙台にお住まいの方へ服装と持ち物を提案します。">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFAF6}
+a{color:#2F6FC6}a:hover{color:#1f4f93}
+.seg button{cursor:pointer}
+.seg button:focus-visible{outline:3px solid #1d2a24;outline-offset:2px}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<script>
+const TPL = `
+<div style="font-family:'Zen Kaku Gothic New',sans-serif;color:#1d2a24;background:#FBFAF6;line-height:1.7">
+
+<!-- top bar -->
+<div style="position:sticky;top:0;z-index:5;background:rgba(251,250,246,0.94);border-bottom:1px solid #e7e3da">
+<div style="max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+<div style="font-weight:900;font-size:17px;letter-spacing:0.04em">山形GW 服装ナビ</div>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+<span style="font-size:14px;color:#55605a">あなたの住まい</span>
+<div class="seg" style="display:flex;background:#eeebe3;border-radius:999px;padding:4px;gap:4px">
+<sc-for list="{{homes}}" as="hm" hint-placeholder-count="2">
+<button type="button" data-click="{{hm.pick}}" aria-pressed="{{hm.pressed}}" style="{{hm.btnStyle}}">{{hm.name}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+
+<!-- hero -->
+<div style="max-width:1080px;margin:0 auto;padding:56px 24px 24px">
+<div style="font-size:15px;font-weight:700;color:#E2652A;letter-spacing:0.08em">山形のゴールデンウィーク（4/29〜5/5）</div>
+<h1 style="margin:10px 0 0;font-size:clamp(32px,5.2vw,58px);line-height:1.25;font-weight:900">{{hero1}}<br><span style="color:#E2652A">{{hero2}}</span></h1>
+<p style="margin:18px 0 0;font-size:18px;color:#3d4842;max-width:720px">{{heroSub}}</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:32px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="2">
+<div style="flex:1 1 300px;background:#fff;border:1px solid #e7e3da;border-radius:18px;padding:22px 24px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+<div style="font-size:16px;font-weight:700">{{c.label}}</div>
+<div style="font-size:13px;color:#55605a">GWの平均</div>
+</div>
+<div style="display:flex;align-items:baseline;gap:6px;margin-top:6px">
+<span style="font-size:56px;font-weight:900;line-height:1.1;color:{{c.color}}">{{c.temp}}</span><span style="font-size:22px;font-weight:700">℃</span>
+</div>
+<div style="font-size:15px;margin-top:4px">{{c.home}}<b>{{c.diff}}</b></div>
+<div style="margin-top:12px;background:{{c.tint}};border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700">{{c.season}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<!-- timeline -->
+<div style="max-width:1080px;margin:0 auto;padding:40px 24px">
+<h2 style="margin:0;font-size:28px;font-weight:900">山形のGWを、{{home}}の季節でいうと</h2>
+<p style="margin:6px 0 0;color:#55605a;font-size:15px">{{home}}の20年分の平年的な気温と比べて、山形のGWの気温が{{home}}の何月ごろにあたるかを示しています。</p>
+<div style="background:#fff;border:1px solid #e7e3da;border-radius:18px;padding:28px 28px 20px;margin-top:20px;overflow-x:auto">
+<div style="position:relative;min-width:560px;height:170px">
+<div style="position:absolute;left:51.7%;width:6.9%;top:58px;height:56px;background:#fbe1d2;border-radius:6px"></div>
+<div style="position:absolute;left:51.7%;width:6.9%;top:118px;text-align:center;font-size:13px;font-weight:700;color:#b8501f">いまGW</div>
+<div style="position:absolute;left:0;right:0;top:85px;height:3px;background:#cfcabd;border-radius:2px"></div>
+<sc-for list="{{months}}" as="m" hint-placeholder-count="3">
+<div style="position:absolute;left:{{m.pos}};top:78px;width:2px;height:17px;background:#9a9588"></div>
+<div style="position:absolute;left:{{m.pos}};top:146px;transform:translateX(-50%);font-size:14px;color:#55605a">{{m.name}}</div>
+</sc-for>
+<sc-for list="{{marks}}" as="k" hint-placeholder-count="3">
+<div style="position:absolute;left:{{k.pos}};top:0;transform:translateX(-50%);text-align:center;width:120px">
+<div style="font-size:14px;font-weight:700;color:{{k.color}}">{{k.label}}</div>
+<div style="font-size:15px;font-weight:700">{{k.date}}</div>
+</div>
+<div style="position:absolute;left:{{k.pos}};top:75px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:{{k.color}};border:3px solid #fff;box-shadow:0 0 0 1px {{k.color}}"></div>
+</sc-for>
+</div>
+<p style="margin:4px 0 0;font-size:17px;font-weight:700;color:#b8501f">{{timelineMsg}}</p>
+</div>
+</div>
+
+<!-- daily curve -->
+<div style="max-width:1080px;margin:0 auto;padding:40px 24px">
+<h2 style="margin:0;font-size:28px;font-weight:900">1日の気温の動き：山形と{{home}}</h2>
+<p style="margin:6px 0 0;color:#55605a;font-size:15px">GWの時刻ごとの平均気温（2006〜2025年）。山形は朝の冷え込みが深く、昼に一気に上がります。</p>
+<div style="background:#fff;border:1px solid #e7e3da;border-radius:18px;padding:20px;margin-top:20px">
+<svg viewBox="0 0 640 260" style="width:100%;height:auto;display:block" role="img" aria-label="{{curveAria}}">
+<rect x="48" y="20" width="560" height="200" fill="#ffffff"></rect>
+<sc-for list="{{yTicks}}" as="t" hint-placeholder-count="4">
+<line x1="48" x2="608" y1="{{t.y}}" y2="{{t.y}}" stroke="#ece8df" stroke-width="1"></line>
+<text x="40" y="{{t.ty}}" text-anchor="end" font-size="12" fill="#6b746f">{{t.label}}</text>
+</sc-for>
+<sc-for list="{{xTicks}}" as="t" hint-placeholder-count="5">
+<text x="{{t.x}}" y="242" text-anchor="middle" font-size="12" fill="#6b746f">{{t.label}}</text>
+</sc-for>
+<polyline points="{{homePts}}" fill="none" stroke="#2F6FC6" stroke-width="3" stroke-linejoin="round"></polyline>
+<polyline points="{{yamaPts}}" fill="none" stroke="#E2652A" stroke-width="4.5" stroke-linejoin="round"></polyline>
+<circle cx="{{yMinX}}" cy="{{yMinY}}" r="6" fill="#E2652A" stroke="#fff" stroke-width="2"></circle>
+<circle cx="{{yMaxX}}" cy="{{yMaxY}}" r="6" fill="#E2652A" stroke="#fff" stroke-width="2"></circle>
+<text x="{{yMinX}}" y="{{yMinLY}}" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2a24" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">5時 9.7℃</text>
+<text x="{{yMaxX}}" y="{{yMaxLY}}" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2a24" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">14時 20.4℃</text>
+</svg>
+<div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px;margin-top:6px;padding-left:8px">
+<span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:4px;background:#E2652A;border-radius:2px"></span>山形</span>
+<span style="display:flex;align-items:center;gap:8px"><span style="width:22px;height:3px;background:#2F6FC6;border-radius:2px"></span>{{home}}</span>
+</div>
+</div>
+</div>
+
+<!-- clothing flow -->
+<div style="max-width:1080px;margin:0 auto;padding:40px 24px">
+<h2 style="margin:0;font-size:28px;font-weight:900">山形のGW、1日の服装</h2>
+<p style="margin:6px 0 0;color:#55605a;font-size:15px">脱いだり着たりできる「重ね着」が正解です。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px">
+<div style="background:#eaf1fb;border-radius:18px;padding:22px">
+<div style="font-size:14px;font-weight:700;color:#2F6FC6">朝・夜（〜8時／19時〜）</div>
+<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="margin:10px 0 4px"><path d="M22 8 L32 14 L42 8 L52 14 L56 30 L48 32 L48 58 L16 58 L16 32 L8 30 L12 14 Z" fill="none" stroke="#2F6FC6" stroke-width="3" stroke-linejoin="round"></path><path d="M32 14 L32 58" stroke="#2F6FC6" stroke-width="3"></path><circle cx="28" cy="28" r="1.8" fill="#2F6FC6"></circle><circle cx="28" cy="40" r="1.8" fill="#2F6FC6"></circle></svg>
+<div style="font-size:22px;font-weight:900">コートを着る</div>
+<div style="font-size:14px;color:#3d4842">最低気温は平均8.8℃。8℃を切る朝もある</div>
+</div>
+<div style="background:#fdeee5;border-radius:18px;padding:22px">
+<div style="font-size:14px;font-weight:700;color:#b8501f">昼（11〜16時）</div>
+<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="margin:10px 0 4px"><path d="M24 10 Q32 16 40 10 L54 18 L48 28 L44 26 L44 56 L20 56 L20 26 L16 28 L10 18 Z" fill="none" stroke="#E2652A" stroke-width="3" stroke-linejoin="round"></path></svg>
+<div style="font-size:22px;font-weight:900">長袖1枚、暑い日は半袖</div>
+<div style="font-size:14px;color:#3d4842">最高気温は平均21.8℃。30℃を超えた年もある</div>
+</div>
+<div style="background:#f1efe8;border-radius:18px;padding:22px">
+<div style="font-size:14px;font-weight:700;color:#55605a">夕方（16〜19時）</div>
+<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" style="margin:10px 0 4px"><path d="M22 10 L32 22 L42 10 L54 18 L50 32 L46 30 L46 56 L18 56 L18 30 L14 32 L10 18 Z" fill="none" stroke="#55605a" stroke-width="3" stroke-linejoin="round"></path><path d="M32 22 L32 56" stroke="#55605a" stroke-width="3"></path></svg>
+<div style="font-size:22px;font-weight:900">カーディガンを羽織る</div>
+<div style="font-size:14px;color:#3d4842">日が傾くと、気温は一気に下がる</div>
+</div>
+</div>
+</div>
+
+<!-- checklist -->
+<div style="max-width:1080px;margin:0 auto;padding:40px 24px">
+<h2 style="margin:0;font-size:28px;font-weight:900">{{home}}からの持ち物：いつもの服に、これを追加</h2>
+<p style="margin:6px 0 0;color:#55605a;font-size:15px">GWの140日（20年分）のうち、その服が必要だった日の割合です。</p>
+<div style="display:flex;flex-direction:column;gap:14px;margin-top:20px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="3">
+<div style="background:#fff;border:1px solid #e7e3da;border-radius:18px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center">
+<div style="flex:1 1 260px;min-width:0">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:26px;height:26px;border-radius:7px;background:#1d2a24;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900" aria-hidden="true">✓</span>
+<span style="font-size:21px;font-weight:900">{{it.name}}</span>
+</div>
+<div style="font-size:14px;color:#55605a;margin-top:4px">{{it.cond}}</div>
+</div>
+<div style="flex:2 1 360px;min-width:0;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:44px;font-size:14px;font-weight:700">山形</span>
+<div style="flex:1;height:16px;background:#f1efe8;border-radius:8px"><div style="width:{{it.yW}};height:16px;background:#E2652A;border-radius:8px"></div></div>
+<span style="width:48px;text-align:right;font-size:18px;font-weight:900">{{it.y}}</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px">
+<span style="width:44px;font-size:14px;font-weight:700">{{home}}</span>
+<div style="flex:1;height:16px;background:#f1efe8;border-radius:8px"><div style="width:{{it.hW}};height:16px;background:#2F6FC6;border-radius:8px"></div></div>
+<span style="width:48px;text-align:right;font-size:18px;font-weight:700;color:#3d4842">{{it.h}}</span>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:20px;background:#1d2a24;color:#fff;border-radius:18px;padding:22px 26px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline">
+<span style="font-size:15px;opacity:0.85">同じ日に「朝はコート、昼は半袖」になる日</span>
+<span style="font-size:30px;font-weight:900">山形 5日に1日（21%）</span>
+<span style="font-size:15px;opacity:0.85">{{home}}は{{bothHome}}</span>
+</div>
+</div>
+
+<!-- range comparison -->
+<div style="max-width:1080px;margin:0 auto;padding:40px 24px">
+<h2 style="margin:0;font-size:28px;font-weight:900">なぜ？ 山形は「朝と昼の差」が大きい</h2>
+<p style="margin:6px 0 0;color:#55605a;font-size:15px">山に囲まれた盆地のため、晴れた夜は冷え込み、昼は日差しで暖まりやすいと考えられます。線が長いほど、1日の気温差が大きい街です。</p>
+<div style="background:#fff;border:1px solid #e7e3da;border-radius:18px;padding:24px 28px;margin-top:20px;overflow-x:auto">
+<div style="min-width:560px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:14px;height:64px;opacity:{{r.op}}">
+<div style="width:52px;font-size:17px;font-weight:900">{{r.name}}</div>
+<div style="position:relative;flex:1;height:64px">
+<div style="position:absolute;left:{{r.l}};width:{{r.w}};top:29px;height:6px;border-radius:3px;background:{{r.color}};opacity:0.45"></div>
+<div style="position:absolute;left:{{r.l}};top:22px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#2F6FC6;border:3px solid #fff;box-shadow:0 0 0 1px #2F6FC6"></div>
+<div style="position:absolute;left:{{r.r}};top:22px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#E2652A;border:3px solid #fff;box-shadow:0 0 0 1px #E2652A"></div>
+<div style="position:absolute;left:{{r.l}};top:0;transform:translateX(-50%);font-size:13px;color:#2F6FC6;font-weight:700;white-space:nowrap">朝 {{r.lo}}℃</div>
+<div style="position:absolute;left:{{r.r}};top:0;transform:translateX(-50%);font-size:13px;color:#b8501f;font-weight:700;white-space:nowrap">昼 {{r.hi}}℃</div>
+<div style="position:absolute;left:{{r.mid}};top:40px;transform:translateX(-50%);font-size:14px;font-weight:900;white-space:nowrap">差 {{r.d}}℃</div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<!-- footer -->
+<div style="border-top:1px solid #e7e3da;margin-top:24px">
+<div style="max-width:1080px;margin:0 auto;padding:24px 24px 48px;font-size:13px;color:#55605a;line-height:1.8">
+<div style="font-weight:700;color:#1d2a24;margin-bottom:4px">データについて</div>
+気象庁「過去の気象データ・ダウンロード」山形・仙台・東京の日別値・時別値（2006〜2025年のGW〔4/29〜5/5〕140日）をもとに作成。「季節でいうと」は、各都市の20年平均の気温を日付ごとに前後31日でならした値と比べたもの。服装の目安はウェザーニューズの気温別の目安（12℃未満はコート、8℃未満は冬物コート）と、同社の調査（半袖を選ぶ人が半数を超えるのは約25℃）による。東京の観測地点は2014年12月に移転しており、移転後の最低気温は約1℃低い（移転前後どちらで比べても傾向は同じ）。<br>
+作成：小野寺陸斗（25011034）　共創デジタルソリューション IV 演習課題
+</div>
+</div>
+
+</div>
+`;
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; }
+  setState(o){ Object.assign(this.state, o); draw(); } }
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { home: '東京' }; }
+  renderVals() {
+    const home = this.state.home;
+    const T = home === '東京';
+    const Y = [11.4,10.9,10.5,10.0,9.7,10.3,11.5,13.2,15.2,17.0,18.5,19.6,20.3,20.4,20.4,19.9,18.9,17.7,16.5,15.5,14.4,13.7,13.1,12.5];
+    const H = T ? [15.9,15.7,15.4,15.1,14.9,15.5,16.6,18.0,19.2,20.2,20.9,21.6,21.9,21.9,21.6,21.1,20.3,19.4,18.6,18.2,17.7,17.3,17.0,16.6]
+                : [12.6,12.2,11.9,11.6,11.4,11.9,13.2,14.8,16.2,17.2,17.8,18.2,18.4,18.3,18.1,17.6,16.9,16.1,15.2,14.6,14.3,14.0,13.6,13.3];
+    const X = (h) => 48 + (h - 1) * (560 / 23);
+    const Yp = (t) => 220 - (t - 6) / 18 * 200;
+    const pts = (a) => a.map((t, i) => X(i + 1).toFixed(1) + ',' + Yp(t).toFixed(1)).join(' ');
+    const btn = (on) => 'border:0;border-radius:999px;padding:8px 22px;font-size:15px;font-weight:700;font-family:inherit;min-height:44px;' + (on ? 'background:#1d2a24;color:#fff' : 'background:transparent;color:#1d2a24');
+    const homes = ['東京', '仙台'].map((n) => ({ name: n, pressed: String(home === n), btnStyle: btn(home === n), pick: () => this.setState({ home: n }) }));
+    const cards = T ? [
+      { label: '朝（最低気温）', temp: '8.8', color: '#2F6FC6', tint: '#eaf1fb', home: '東京のGWは14.0℃。', diff: '5.2℃寒い', season: '東京でいうと 4月上旬（お花見のころ）の朝' },
+      { label: '昼（最高気温）', temp: '21.8', color: '#E2652A', tint: '#fdeee5', home: '東京のGWは23.2℃。', diff: 'ほぼ同じ', season: '東京でいうと 4月末の昼＝いつものGW' }
+    ] : [
+      { label: '朝（最低気温）', temp: '8.8', color: '#2F6FC6', tint: '#eaf1fb', home: '仙台のGWは10.4℃。', diff: '1.6℃寒い', season: '仙台でいうと 4月下旬の朝＝ほぼいつもどおり' },
+      { label: '昼（最高気温）', temp: '21.8', color: '#E2652A', tint: '#fdeee5', home: '仙台のGWは20.1℃。', diff: '1.7℃暖かい', season: '仙台でいうと 5月下旬の昼＝初夏' }
+    ];
+    const marks = T ? [
+      { label: '朝', date: '4/4ごろ', pos: '23.0%', color: '#2F6FC6' },
+      { label: '1日平均', date: '4/17ごろ', pos: '37.9%', color: '#8a8f6a' },
+      { label: '昼', date: '4/30ごろ', pos: '52.9%', color: '#E2652A' }
+    ] : [
+      { label: '朝', date: '4/27ごろ', pos: '49.4%', color: '#2F6FC6' },
+      { label: '1日平均', date: '5/8ごろ', pos: '62.1%', color: '#8a8f6a' },
+      { label: '昼', date: '5/25ごろ', pos: '81.6%', color: '#E2652A' }
+    ];
+    const items = T ? [
+      { name: '薄手のコート', cond: '朝の最低気温が12℃未満の日', y: '83%', yW: '83%', h: '25%', hW: '25%' },
+      { name: '冬物の上着かストール', cond: '朝の最低気温が8℃未満の日', y: '39%', yW: '39%', h: '1%', hW: '1%' }
+    ] : [
+      { name: '半袖', cond: '昼の最高気温が25℃以上の日', y: '28%', yW: '28%', h: '7%', hW: '7%' },
+      { name: '冬物の上着かストール', cond: '朝の最低気温が8℃未満の日', y: '39%', yW: '39%', h: '21%', hW: '21%' },
+      { name: '薄手のコート（いつもどおり）', cond: '朝の最低気温が12℃未満の日', y: '83%', yW: '83%', h: '68%', hW: '68%' }
+    ];
+    const P = (t) => ((t - 6) / 20 * 100).toFixed(1) + '%';
+    const rowsRaw = [['山形', 8.8, 21.8, '#E2652A'], ['仙台', 10.4, 20.1, '#2F6FC6'], ['東京', 14.0, 23.2, '#2F6FC6']];
+    const rows = rowsRaw.map(([n, lo, hi, c]) => ({ name: n, lo: lo.toFixed(1), hi: hi.toFixed(1), d: (hi - lo).toFixed(1), l: P(lo), r: P(hi), w: ((hi - lo) / 20 * 100).toFixed(1) + '%', mid: P((lo + hi) / 2), color: c, op: (n === '山形' || n === home) ? '1' : '0.35' }));
+    return {
+      home, homes, cards, marks, items, rows,
+      hero1: T ? '昼はいつものGW。' : '朝はいつもどおり。',
+      hero2: T ? '朝だけ、1か月前に戻ります。' : '昼は、3週間先の初夏です。',
+      heroSub: T ? '山形のGWの朝は、東京のお花見のころと同じくらい冷え込みます。昼の暖かさは東京のGWとほとんど変わりません。' : '山形のGWの朝は、仙台とほぼ同じ。でも昼は、仙台の5月下旬のような初夏の陽気になります。',
+      timelineMsg: T ? '← 朝だけ、約1か月前（お花見のころ）に戻る' : '昼は、約3週間先の初夏に進む →',
+      months: [{ name: '4月', pos: '19.5%' }, { name: '5月', pos: '54.0%' }, { name: '6月', pos: '89.7%' }],
+      bothHome: T ? '3%' : '4%',
+      yamaPts: pts(Y), homePts: pts(H),
+      yMinX: X(5).toFixed(1), yMinY: Yp(9.7).toFixed(1), yMinLY: (Yp(9.7) + 22).toFixed(1),
+      yMaxX: X(14).toFixed(1), yMaxY: Yp(20.4).toFixed(1), yMaxLY: (Yp(20.4) + 30).toFixed(1),
+      yTicks: [8, 12, 16, 20, 24].map((t) => ({ y: Yp(t).toFixed(1), ty: (Yp(t) + 4).toFixed(1), label: t + '℃' })),
+      xTicks: [3, 6, 9, 12, 15, 18, 21, 24].map((h) => ({ x: X(h).toFixed(1), label: h + '時' })),
+      curveAria: 'GWの時刻別平均気温。山形は5時9.7℃から14時20.4℃。' + home + 'と比較。'
+    };
+  }
+}
+
+const comp = new Component({});
+const esc = (v) => String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let fns = [];
+function look(scope, path) { return path.split('.').reduce((o,k)=> o==null?undefined:o[k], scope); }
+function fill(str, scope) {
+  return str.replace(/(data-click=")\{\{\s*([\w.$]+)\s*\}\}"/g, (m,a,p)=>{ fns.push(look(scope,p)); return a+(fns.length-1)+'"'; })
+            .replace(/\{\{\s*([\w.$]+)\s*\}\}/g, (m,p)=>{ const v=look(scope,p); return v==null?'':esc(v); });
+}
+function draw() {
+  fns = [];
+  const vals = comp.renderVals();
+  let html = TPL.replace(/<sc-for list="\{\{\s*([\w.]+)\s*\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g, (m, list, as, inner) =>
+    (look(vals, list) || []).map((it, i) => fill(inner, Object.assign({}, vals, {[as]: it, $index: i}))).join(''));
+  html = fill(html, vals);
+  const app = document.getElementById('app'); app.innerHTML = html;
+  app.querySelectorAll('[data-click]').forEach(el => el.addEventListener('click', () => fns[+el.dataset.click]()));
+}
+draw();
+</script>
+</body>
+</html>
